@@ -1,9 +1,64 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: zenco --default, zenco-dark --prefersdark;
+}
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source "../views";
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@plugin "daisyui/theme" {
+  name: "zenco";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #F7F1E8;
+  --color-base-200: #EFE5D6;
+  --color-base-300: #E8D8C5;
+  --color-base-content: #33302D;
+  --color-primary: #9C543B;
+  --color-primary-content: #F7F1E8;
+  --color-secondary: #C77B59;
+  --color-secondary-content: #33302D;
+  --color-accent: #C77B59;
+  --color-accent-content: #33302D;
+  --color-neutral: #33302D;
+  --color-neutral-content: #F7F1E8;
+  --color-info: #5B8BA0;
+  --color-info-content: #FFFFFF;
+  --color-success: #5E8B5A;
+  --color-success-content: #FFFFFF;
+  --color-warning: #D9A441;
+  --color-warning-content: #33302D;
+  --color-error: #B23A3A;
+  --color-error-content: #FFFFFF;
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 1.5rem;
+}
+
+@plugin "daisyui/theme" {
+  name: "zenco-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #262320;
+  --color-base-200: #2F2B27;
+  --color-base-300: #3A352F;
+  --color-base-content: #F7F1E8;
+  --color-primary: #C77B59;
+  --color-primary-content: #1F1C19;
+  --color-secondary: #9C543B;
+  --color-secondary-content: #F7F1E8;
+  --color-accent: #E8D8C5;
+  --color-accent-content: #33302D;
+  --color-neutral: #1F1C19;
+  --color-neutral-content: #E8D8C5;
+  --color-info: #7FB0C6;
+  --color-info-content: #1F1C19;
+  --color-success: #84B07F;
+  --color-success-content: #1F1C19;
+  --color-warning: #E6BC66;
+  --color-warning-content: #1F1C19;
+  --color-error: #D86A6A;
+  --color-error-content: #1F1C19;
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 1.5rem;
 }
