@@ -11,11 +11,18 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InstructorController;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ContactController;
 
 Route::view('/', 'home')->name('home');
 Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
 Route::get('/classes/{yogaClass}', [ClassController::class, 'show'])->name('classes.show');
 Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');
+Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -40,7 +47,13 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::resource('instructors', InstructorController::class)->except('show');
+    Route::resource('messages', MessageController::class)
+        ->parameters(['messages' => 'contactMessage'])
+        ->only(['index', 'show', 'update', 'destroy']);
+    Route::resource('users', UserController::class)->only(['index', 'update', 'destroy']);
 
     Route::resource('classes', AdminClassController::class)
         ->parameters(['classes' => 'yogaClass'])
