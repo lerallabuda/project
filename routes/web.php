@@ -10,10 +10,12 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\LocaleController;
 
 Route::view('/', 'home')->name('home');
 Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
 Route::get('/classes/{yogaClass}', [ClassController::class, 'show'])->name('classes.show');
+Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');

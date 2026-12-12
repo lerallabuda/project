@@ -26,21 +26,23 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $instructors = collect([
-            ['Anna Lind', 'Сертифицированный инструктор с 10-летним опытом. Любит мягкие, медитативные практики.', 'Hatha'],
-            ['Mikhail Orav', 'Бывший спортсмен. Ведёт динамичные потоки с акцентом на дыхание.', 'Vinyasa'],
-            ['Liis Tamm', 'Специалист по глубокому расслаблению и восстановлению.', 'Yin'],
-            ['Kaarel Mets', 'Практикует Аштангу и обучает безопасной технике для новичков.', 'Ashtanga'],
-        ])->map(fn ($i) => Instructor::create([
-            'name' => $i[0], 'bio' => $i[1], 'specialization' => $i[2],
-        ]));
+            ['Anna Lind', 'Sertifitseeritud juhendaja 10-aastase kogemusega. Armastab pehmeid ja meditatiivseid praktikaid.', 'Hatha'],
+            ['Mikhail Orav', 'Endine sportlane. Juhib dünaamilisi vooge, mille keskmes on hingamine.', 'Vinyasa'],
+            ['Liis Tamm', 'Sügava lõdvestuse ja taastumise spetsialist.', 'Yin'],
+            ['Kaarel Mets', 'Praktiseerib ashtangat ja õpetab algajatele ohutut tehnikat.', 'Ashtanga'],
+        ])->map(fn($i) => Instructor::create([
+                'name' => $i[0],
+                'bio' => $i[1],
+                'specialization' => $i[2],
+            ]));
 
         $classes = [
-            ['Morning Hatha', 'Мягкое пробуждение тела: базовые асаны и дыхание.', 'beginner', 60, 15, 0],
-            ['Vinyasa Flow', 'Плавная последовательность поз в ритме дыхания.', 'intermediate', 75, 20, 1],
-            ['Yin & Restore', 'Долгие удержания поз для глубокого расслабления.', 'beginner', 90, 18, 2],
-            ['Ashtanga Basics', 'Классическая серия для тех, кто хочет силы и выносливости.', 'advanced', 90, 25, 3],
-            ['Power Yoga', 'Интенсивная практика для силы и гибкости.', 'advanced', 60, 22, 1],
-            ['Evening Calm', 'Вечерняя практика для снятия напряжения после работы.', 'beginner', 45, 12, 2],
+            ['Hommikune hatha', 'Keha pehme äratamine: põhiasanad ja hingamine.', 'beginner', 60, 15, 0],
+            ['Vinyasa voog', 'Sujuv asanate jada hingamise rütmis.', 'intermediate', 75, 20, 1],
+            ['Yin ja taastumine', 'Pikad asanahoiud sügavaks lõdvestumiseks.', 'beginner', 90, 18, 2],
+            ['Ashtanga alused', 'Klassikaline seeria jõu ja vastupidavuse soovijale.', 'advanced', 90, 25, 3],
+            ['Power jooga', 'Intensiivne praktika jõu ja painduvuse arendamiseks.', 'advanced', 60, 22, 1],
+            ['Õhtune rahu', 'Õhtune praktika pinge maandamiseks pärast tööpäeva.', 'beginner', 45, 12, 2],
         ];
 
         foreach ($classes as $i => [$title, $description, $level, $duration, $price, $instructorIndex]) {

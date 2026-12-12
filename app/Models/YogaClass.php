@@ -34,14 +34,14 @@ class YogaClass extends Model
     }
 
     public const LEVEL_LABELS = [
-        'beginner' => 'beginner',
-        'intermediate' => 'intermediate',
-        'advanced' => 'advanced',
+        'beginner' => 'Algaja',
+        'intermediate' => 'Kesktase',
+        'advanced' => 'Edasijõudnu',
     ];
 
     public function levelLabel(): string
     {
-        return self::LEVEL_LABELS[$this->level] ?? $this->level;
+        return __(self::LEVEL_LABELS[$this->level] ?? $this->level);
     }
 
     public function imageUrl(): ?string

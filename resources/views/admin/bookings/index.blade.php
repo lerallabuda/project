@@ -1,20 +1,20 @@
 @extends('layouts.app')
-@section('title', 'Бронирования — админка')
+@section('title', __('Broneeringud — haldus'))
 
 @section('content')
 <div class="mx-auto max-w-6xl p-6">
-    <h1 class="text-3xl font-bold">Бронирования</h1>
+    <h1 class="text-3xl font-bold">{{ __('Broneeringud') }}</h1>
 
     <div class="mt-4 join">
-        <a href="{{ route('admin.bookings.index') }}" class="btn join-item {{ request('status') ? '' : 'btn-active' }}">Все</a>
-        <a href="{{ route('admin.bookings.index', ['status' => 'confirmed']) }}" class="btn join-item {{ request('status') === 'confirmed' ? 'btn-active' : '' }}">Подтверждённые</a>
-        <a href="{{ route('admin.bookings.index', ['status' => 'cancelled']) }}" class="btn join-item {{ request('status') === 'cancelled' ? 'btn-active' : '' }}">Отменённые</a>
+        <a href="{{ route('admin.bookings.index') }}" class="btn join-item {{ request('status') ? '' : 'btn-active' }}">{{ __('Kõik') }}</a>
+        <a href="{{ route('admin.bookings.index', ['status' => 'confirmed']) }}" class="btn join-item {{ request('status') === 'confirmed' ? 'btn-active' : '' }}">{{ __('Kinnitatud') }}</a>
+        <a href="{{ route('admin.bookings.index', ['status' => 'cancelled']) }}" class="btn join-item {{ request('status') === 'cancelled' ? 'btn-active' : '' }}">{{ __('Tühistatud') }}</a>
     </div>
 
     <div class="mt-6 overflow-x-auto">
         <table class="table bg-base-200">
             <thead>
-                <tr><th>Пользователь</th><th>Занятие</th><th>Дата и время</th><th>Статус</th><th></th></tr>
+                <tr><th>{{ __('Kasutaja') }}</th><th>{{ __('Tund') }}</th><th>{{ __('Kuupäev ja kellaaeg') }}</th><th>{{ __('Staatus') }}</th><th></th></tr>
             </thead>
             <tbody>
             @forelse ($bookings as $booking)
@@ -24,21 +24,21 @@
                     <td>{{ $booking->schedule->starts_at->format('d.m.Y, H:i') }}</td>
                     <td>
                         <span class="badge {{ $booking->status === 'confirmed' ? 'badge-success' : 'badge-ghost' }}">
-                            {{ $booking->status === 'confirmed' ? 'Подтверждено' : 'Отменено' }}
+                            {{ $booking->status === 'confirmed' ? __('Kinnitatud') : __('Tühistatud') }}
                         </span>
                     </td>
                     <td>
                         @can('cancel', $booking)
                             <form method="POST" action="{{ route('admin.bookings.cancel', $booking) }}"
-                                  onsubmit="return confirm('Отменить бронирование?')">
+                                  onsubmit="return confirm(@js(__('Tühistada broneering?')))">
                                 @csrf @method('PATCH')
-                                <button class="btn btn-sm btn-error">Отменить</button>
+                                <button class="btn btn-sm btn-error">{{ __('Tühista') }}</button>
                             </form>
                         @endcan
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="text-center">Бронирований нет.</td></tr>
+                <tr><td colspan="5" class="text-center">{{ __('Broneeringuid pole.') }}</td></tr>
             @endforelse
             </tbody>
         </table>
