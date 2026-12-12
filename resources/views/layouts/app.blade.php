@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="zenco">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,10 +10,11 @@
         try {
             const t = localStorage.getItem('theme');
             if (t) document.documentElement.setAttribute('data-theme', t);
-        } catch (e) {}
+        } catch (e) { }
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="min-h-screen bg-base-100 text-base-content flex flex-col">
     <a href="#main" class="sr-only focus:not-sr-only btn btn-primary">{{ __('Jätka sisuga') }}</a>
 
@@ -24,6 +26,7 @@
                     <li><a href="{{ route('home') }}">{{ __('Avaleht') }}</a></li>
                     <li><a href="{{ route('classes.index') }}">{{ __('Tunnid') }}</a></li>
                     <li><a href="{{ route('booking.create') }}">{{ __('Broneeri') }}</a></li>
+                    <li><a href="{{ route('contact.create') }}">{{ __('Kontakt') }}</a></li>
                 </ul>
             </div>
             <a href="{{ route('home') }}" class="text-xl font-semibold text-primary">Zen Co.</a>
@@ -34,6 +37,7 @@
                 <li><a href="{{ route('home') }}">{{ __('Avaleht') }}</a></li>
                 <li><a href="{{ route('classes.index') }}">{{ __('Tunnid') }}</a></li>
                 <li><a href="{{ route('booking.create') }}">{{ __('Broneeri') }}</a></li>
+                <li><a href="{{ route('contact.create') }}">{{ __('Kontakt') }}</a></li>
             </ul>
         </nav>
 
@@ -41,12 +45,13 @@
             <button id="theme-toggle" class="btn btn-ghost btn-circle" aria-label="{{ __('Vaheta teemat') }}">◐</button>
 
             <div class="dropdown dropdown-end">
-                <button class="btn btn-ghost" aria-label="{{ __('Keel') }}">🌐 {{ strtoupper(app()->getLocale()) }}</button>
+                <button class="btn btn-ghost" aria-label="{{ __('Keel') }}">🌐
+                    {{ strtoupper(app()->getLocale()) }}</button>
                 <ul class="menu dropdown-content bg-base-200 rounded-box z-10 mt-3 w-40 p-2 shadow">
                     @foreach (config('app.locales') as $code => $name)
                         <li>
                             <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" hreflang="{{ $code }}"
-                               @class(['menu-active' => app()->getLocale() === $code])>{{ $name }}</a>
+                                @class(['menu-active' => app()->getLocale() === $code])>{{ $name }}</a>
                         </li>
                     @endforeach
                 </ul>
@@ -67,14 +72,19 @@
             @endauth
         </div>
     </header>
+    @if (request()->is('admin*'))
+        @include('admin._nav')
+    @endif
 
     @if (session('status'))
         <div role="status" class="alert alert-success mx-auto mt-4 max-w-3xl">{{ session('status') }}</div>
     @endif
 
-    @if ($errors->has('schedule_id'))
-        <div role="alert" class="alert alert-error mx-auto mt-4 max-w-3xl">{{ $errors->first('schedule_id') }}</div>
-    @endif
+    @foreach (['schedule_id', 'general'] as $key)
+        @if ($errors->has($key))
+            <div role="alert" class="alert alert-error mx-auto mt-4 max-w-3xl">{{ $errors->first($key) }}</div>
+        @endif
+    @endforeach
 
     <main id="main" class="flex-1">@yield('content')</main>
 
@@ -82,4 +92,5 @@
         <p>© {{ date('Y') }} Zen Co. {{ __('Kõik õigused kaitstud.') }}</p>
     </footer>
 </body>
+
 </html>
