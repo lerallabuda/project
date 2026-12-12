@@ -54,7 +54,7 @@ it('shows free seats on the class page', function () {
     $schedule = Schedule::factory()->create(['class_id' => $class->id, 'capacity' => 5]);
     Booking::factory()->create(['schedule_id' => $schedule->id]);
 
-    $this->get("/classes/{$class->id}")->assertOk()->assertSee('Мест: 4');
+    $this->get("/classes/{$class->id}")->assertOk()->assertSee('Vabu kohti: 4');
 });
 
 it('blocks guests and regular users from admin classes', function () {
