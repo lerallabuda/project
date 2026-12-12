@@ -4,8 +4,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ClassController as AdminClassController;
+use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
+use App\Http\Controllers\ClassController;
 
 Route::view('/', 'home')->name('home');
+Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
+Route::get('/classes/{yogaClass}', [ClassController::class, 'show'])->name('classes.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -28,4 +33,13 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
+
+    Route::resource('classes', AdminClassController::class)
+        ->parameters(['classes' => 'yogaClass'])
+        ->except('show');
+
+    Route::post('classes/{yogaClass}/schedules', [AdminScheduleController::class, 'store'])
+        ->name('classes.schedules.store');
+    Route::delete('schedules/{schedule}', [AdminScheduleController::class, 'destroy'])
+        ->name('schedules.destroy');
 });

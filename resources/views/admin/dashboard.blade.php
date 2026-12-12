@@ -4,6 +4,8 @@
 @section('content')
 <div class="mx-auto max-w-5xl p-6">
     <h1 class="text-3xl font-bold">Админ-панель</h1>
-    <p class="mt-2">Статистика появится на этапе админки.</p>
+    <<div class="mt-6 flex gap-3">
+    <a href="{{ route('admin.classes.index') }}" class="btn btn-primary">Управление занятиями</a>
+</div>
 </div>
 @endsection
