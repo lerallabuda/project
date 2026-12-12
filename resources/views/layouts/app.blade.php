@@ -22,6 +22,7 @@
                 <button class="btn btn-ghost btn-square" aria-label="Открыть меню">☰</button>
                 <ul class="menu dropdown-content bg-base-200 rounded-box z-10 mt-3 w-52 p-2 shadow">
                     <li><a href="{{ route('home') }}">Главная</a></li>
+                    <li><a href="{{ route('classes.index') }}">Занятия</a></li>
                 </ul>
             </div>
             <a href="{{ route('home') }}" class="text-xl font-semibold text-primary">Zen Co.</a>

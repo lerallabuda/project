@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class YogaClass extends Model
 {
@@ -30,5 +31,21 @@ class YogaClass extends Model
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class, 'class_id');
+    }
+
+    public const LEVEL_LABELS = [
+        'beginner' => 'beginner',
+        'intermediate' => 'intermediate',
+        'advanced' => 'advanced',
+    ];
+
+    public function levelLabel(): string
+    {
+        return self::LEVEL_LABELS[$this->level] ?? $this->level;
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 }
