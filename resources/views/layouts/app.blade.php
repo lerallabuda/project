@@ -23,6 +23,7 @@
                 <ul class="menu dropdown-content bg-base-200 rounded-box z-10 mt-3 w-52 p-2 shadow">
                     <li><a href="{{ route('home') }}">Главная</a></li>
                     <li><a href="{{ route('classes.index') }}">Занятия</a></li>
+                    <li><a href="{{ route('booking.create') }}">Записаться</a></li>
                 </ul>
             </div>
             <a href="{{ route('home') }}" class="text-xl font-semibold text-primary">Zen Co.</a>
@@ -31,6 +32,8 @@
         <nav class="navbar-center hidden lg:flex" aria-label="Основная навигация">
             <ul class="menu menu-horizontal">
                 <li><a href="{{ route('home') }}">Главная</a></li>
+                <li><a href="{{ route('classes.index') }}">Занятия</a></li>
+                <li><a href="{{ route('booking.create') }}">Записаться</a></li>
             </ul>
         </nav>
 
@@ -54,6 +57,9 @@
 
     @if (session('status'))
         <div role="status" class="alert alert-success mx-auto mt-4 max-w-3xl">{{ session('status') }}</div>
+    @endif
+    @if ($errors->has('schedule_id'))
+    <div role="alert" class="alert alert-error mx-auto mt-4 max-w-3xl">{{ $errors->first('schedule_id') }}</div>
     @endif
 
     <main id="main" class="flex-1">@yield('content')</main>

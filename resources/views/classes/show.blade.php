@@ -23,7 +23,8 @@
             </div>
             <p class="mt-4 text-2xl font-semibold text-primary">{{ number_format($yogaClass->price, 2) }} €</p>
             <p class="mt-4 whitespace-pre-line">{{ $yogaClass->description }}</p>
-            <p class="mt-4 text-sm">Инструктор: <strong>{{ $yogaClass->instructor->name }}</strong> ({{ $yogaClass->instructor->specialization }})</p>
+            <p class="mt-4 text-sm">Инструктор: <strong>{{ $yogaClass->instructor->name }}</strong>
+                ({{ $yogaClass->instructor->specialization }})</p>
         </div>
     </div>
 
@@ -32,20 +33,30 @@
     @if ($schedules->isEmpty())
         <p class="mt-3">Пока нет доступных сеансов.</p>
     @else
-        <ul class="mt-4 divide-y divide-base-300 rounded-box bg-base-200">
-            @foreach ($schedules as $schedule)
-                @php($left = max(0, $schedule->capacity - $schedule->taken_count))
-                <li class="flex items-center justify-between gap-4 p-4">
-                    <span>{{ $schedule->starts_at->format('d.m.Y, H:i') }}</span>
-                    <span class="flex items-center gap-3">
-                        <span class="badge {{ $left > 0 ? 'badge-success' : 'badge-error' }}">
-                            {{ $left > 0 ? "Мест: {$left}" : 'Мест нет' }}
-                        </span>
-                        {{-- кнопка бронирования появится в пакете 5 --}}
-                    </span>
-                </li>
-            @endforeach
-        </ul>
+    <ul class="mt-4 divide-y divide-base-300 rounded-box bg-base-200">
+        @foreach ($schedules as $schedule)
+        @php($left = max(0, $schedule->capacity - $schedule->taken_count))
+        <li class="flex items-center justify-between gap-4 p-4">
+            <span>{{ $schedule->starts_at->format('d.m.Y, H:i') }}</span>
+            <span class="flex items-center gap-3">
+                <span class="badge {{ $left > 0 ? 'badge-success' : 'badge-error' }}">
+                    {{ $left > 0 ? "Мест: {$left}" : 'Мест нет' }}
+                </span>
+                @if ($left > 0)
+                    @auth
+                        <form method="POST" action="{{ route('booking.store') }}">
+                            @csrf
+                            <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
+                            <button class="btn btn-primary btn-sm">Записаться</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Войти, чтобы записаться</a>
+                    @endauth
+                @endif
+            </span>
+        </li>
+        @endforeach
+    </ul>
     @endif
 </div>
 @endsection
