@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\BookingController;
 
 Route::view('/', 'home')->name('home');
 Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
@@ -28,7 +31,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::view('/account', 'account')->name('account');
+    Route::get('/account', [AccountController::class, 'index'])->name('account');
+    Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
+    Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:20,1')->name('booking.store');
+    Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -42,4 +48,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('classes.schedules.store');
     Route::delete('schedules/{schedule}', [AdminScheduleController::class, 'destroy'])
         ->name('schedules.destroy');
+    Route::get('bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::patch('bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])->name('bookings.cancel');
 });

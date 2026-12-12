@@ -14,6 +14,15 @@ class BookingPolicy
 
     public function cancel(User $user, Booking $booking): bool
     {
-        return $user->isAdmin() || $booking->user_id === $user->id;
+        if ($booking->status === Booking::CANCELLED) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // пользователь отменяет только свои брони и только до начала занятия
+        return $booking->user_id === $user->id && $booking->schedule->starts_at->isFuture();
     }
 }
