@@ -17,6 +17,8 @@ use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ContactController;
 
+
+Route::view('/api-docs', 'api-docs')->name('api.docs');
 Route::view('/', 'home')->name('home');
 Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
 Route::get('/classes/{yogaClass}', [ClassController::class, 'show'])->name('classes.show');

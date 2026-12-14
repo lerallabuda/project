@@ -1,0 +1,263 @@
+openapi: 3.0.3
+info:
+  title: Zen Co. API
+  version: 1.0.0
+  description: >
+    REST API of the Zen Co. yoga studio. Log in with POST /auth/login and send the token as
+    "Authorization: Bearer TOKEN". Always send "Accept: application/json".
+    Message language: "Accept-Language: et | ru | en".
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  responses:
+    Unauthorized: { description: Missing or invalid token }
+    Forbidden: { description: Not allowed for this user }
+    ValidationError: { description: Validation failed }
+    TooManyRequests: { description: Rate limit exceeded }
+  schemas:
+    Instructor:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        specialization: { type: string }
+        bio: { type: string }
+        photo_url: { type: string, nullable: true }
+    Schedule:
+      type: object
+      properties:
+        id: { type: integer }
+        starts_at: { type: string, format: date-time }
+        capacity: { type: integer }
+        seats_left: { type: integer }
+    YogaClass:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        level: { type: string, enum: [beginner, intermediate, advanced] }
+        level_label: { type: string }
+        duration: { type: integer, description: Minutes }
+        price: { type: number }
+        image_url: { type: string, nullable: true }
+        instructor: { $ref: '#/components/schemas/Instructor' }
+        schedules:
+          type: array
+          items: { $ref: '#/components/schemas/Schedule' }
+    YogaClassInput:
+      type: object
+      required: [instructor_id, title, description, level, duration, price]
+      properties:
+        instructor_id: { type: integer }
+        title: { type: string, maxLength: 120 }
+        description: { type: string }
+        level: { type: string, enum: [beginner, intermediate, advanced] }
+        duration: { type: integer, minimum: 15, maximum: 240 }
+        price: { type: number, minimum: 0 }
+    Booking:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [confirmed, cancelled] }
+        created_at: { type: string, format: date-time }
+        schedule: { $ref: '#/components/schemas/Schedule' }
+    TokenResponse:
+      type: object
+      properties:
+        token: { type: string }
+        token_type: { type: string, example: Bearer }
+        user:
+          type: object
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            email: { type: string }
+            role: { type: string, enum: [user, admin] }
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a user (role is always "user")
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                device_name: { type: string }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and receive a token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
+        '401': { description: Wrong email or password }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Token revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /classes:
+    get:
+      tags: [Classes]
+      summary: List classes (search, filters, sorting, pagination)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: string, enum: [beginner, intermediate, advanced] } }
+        - { name: instructor_id, in: query, schema: { type: integer } }
+        - { name: max_price, in: query, schema: { type: number } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, price_asc, price_desc, duration] } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 9 } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Paginated list (data, links, meta)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/YogaClass' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /classes/{id}:
+    get:
+      tags: [Classes]
+      summary: One class with upcoming sessions and free seats
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/YogaClass' } } } } } }
+        '404': { description: Not found }
+  /bookings:
+    get:
+      tags: [Bookings]
+      summary: My bookings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated list of my bookings }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Bookings]
+      summary: Book a seat (checks capacity and duplicates)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schedule_id]
+              properties:
+                schedule_id: { type: integer }
+      responses:
+        '201': { description: Booked, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Booking' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { description: Fully booked, already booked, session started or invalid id }
+  /bookings/{id}:
+    delete:
+      tags: [Bookings]
+      summary: Cancel my booking (admins can cancel any)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Cancelled }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /contact:
+    post:
+      tags: [Contact]
+      summary: Send a message to the studio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                subject: { type: string }
+                message: { type: string, minLength: 10 }
+      responses:
+        '201': { description: Sent }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /admin/classes:
+    post:
+      tags: [Admin]
+      summary: Create a class (admin only)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/YogaClassInput' }
+      responses:
+        '201': { description: Created }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /admin/classes/{id}:
+    put:
+      tags: [Admin]
+      summary: Replace a class (admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/YogaClassInput' }
+      responses:
+        '200': { description: Updated }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Admin]
+      summary: Delete a class (admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Deleted }
+        '403': { $ref: '#/components/responses/Forbidden' }
