@@ -35,6 +35,7 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $user->refresh();
         return redirect()->route('account')->with('status', 'Добро пожаловать в Zen Co.!');
     }
 }
