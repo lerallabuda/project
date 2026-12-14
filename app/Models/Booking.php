@@ -11,6 +11,7 @@ class Booking extends Model
     use HasFactory;
 
     public const CONFIRMED = 'confirmed';
+
     public const CANCELLED = 'cancelled';
 
     protected $fillable = ['user_id', 'schedule_id', 'status'];

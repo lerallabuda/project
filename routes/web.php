@@ -1,22 +1,21 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\PasswordResetController;
-use App\Http\Controllers\Auth\RegisterController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\ClassController as AdminClassController;
-use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
-use App\Http\Controllers\ClassController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
-use App\Http\Controllers\BookingController;
-use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Admin\ClassController as AdminClassController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ClassController;
 use App\Http\Controllers\ContactController;
-
+use App\Http\Controllers\LocaleController;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/api-docs', 'api-docs')->name('api.docs');
 Route::view('/', 'home')->name('home');

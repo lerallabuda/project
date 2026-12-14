@@ -37,7 +37,7 @@ class BookingController extends Controller
         try {
             Mail::to($request->user())->send(new BookingConfirmed($booking));
         } catch (\Throwable $e) {
-            Log::warning('Booking confirmation email failed: ' . $e->getMessage());
+            Log::warning('Booking confirmation email failed: '.$e->getMessage());
         }
 
         return (new BookingResource($booking->load('schedule.yogaClass')))

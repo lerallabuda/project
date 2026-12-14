@@ -22,11 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('api', fn(Request $request) =>
-            Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
 
         // вход и регистрация: 5 попыток в минуту на связку IP + email
-        RateLimiter::for('api-auth', fn(Request $request) =>
-            Limit::perMinute(5)->by($request->ip() . '|' . strtolower((string) $request->input('email'))));
+        RateLimiter::for('api-auth', fn (Request $request) => Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
     }
 }
