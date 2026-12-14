@@ -12,7 +12,7 @@ class YogaClassFactory extends Factory
     {
         return [
             'instructor_id' => Instructor::factory(),
-            'title' => fake()->unique()->words(2, true) . ' Yoga',
+            'title' => fake()->unique()->words(2, true).' Yoga',
             'description' => fake()->paragraph(),
             'level' => fake()->randomElement(YogaClass::LEVELS),
             'duration' => fake()->randomElement([45, 60, 75, 90]),

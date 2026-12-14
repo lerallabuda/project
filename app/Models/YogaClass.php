@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,11 +53,11 @@ class YogaClass extends Model
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query
-            ->when($filters['q'] ?? null, fn($q, $s) => $q->where(
-                fn($w) => $w->where('title', 'like', "%{$s}%")->orWhere('description', 'like', "%{$s}%")
+            ->when($filters['q'] ?? null, fn ($q, $s) => $q->where(
+                fn ($w) => $w->where('title', 'like', "%{$s}%")->orWhere('description', 'like', "%{$s}%")
             ))
-            ->when($filters['level'] ?? null, fn($q, $v) => $q->where('level', $v))
-            ->when($filters['instructor_id'] ?? null, fn($q, $v) => $q->where('instructor_id', $v))
-            ->when(isset($filters['max_price']), fn($q) => $q->where('price', '<=', $filters['max_price']));
+            ->when($filters['level'] ?? null, fn ($q, $v) => $q->where('level', $v))
+            ->when($filters['instructor_id'] ?? null, fn ($q, $v) => $q->where('instructor_id', $v))
+            ->when(isset($filters['max_price']), fn ($q) => $q->where('price', '<=', $filters['max_price']));
     }
 }

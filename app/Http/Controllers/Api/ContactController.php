@@ -26,7 +26,7 @@ class ContactController extends Controller
         try {
             Mail::to(config('zenco.admin_email'))->send(new ContactReceived($contact));
         } catch (\Throwable $e) {
-            Log::warning('Contact email failed: ' . $e->getMessage());
+            Log::warning('Contact email failed: '.$e->getMessage());
         }
 
         return response()->json(['message' => __('Aitäh! Sõnum on saadetud.')], 201);

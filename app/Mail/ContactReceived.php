@@ -10,9 +10,7 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class ContactReceived extends Mailable
 {
-    public function __construct(public ContactMessage $contact)
-    {
-    }
+    public function __construct(public ContactMessage $contact) {}
 
     public function envelope(): Envelope
     {
@@ -21,7 +19,7 @@ class ContactReceived extends Mailable
 
         return new Envelope(
             replyTo: [new Address($this->contact->email, $clean($this->contact->name))],
-            subject: '[Zen Co.] ' . $clean($this->contact->subject),
+            subject: '[Zen Co.] '.$clean($this->contact->subject),
         );
     }
 

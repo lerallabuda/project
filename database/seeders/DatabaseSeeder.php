@@ -14,27 +14,24 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::factory()->create([
-            'name' => 'Admin Zen',
-            'email' => 'admin@zenco.test',
-            'role' => 'admin',
-        ]);
-
-        $user = User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'user@zenco.test',
-        ]);
+        $demoUser = null;
+        if (app()->environment('local', 'testing')) {
+            $demoUser = User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'user@zenco.test',
+            ]);
+        }
 
         $instructors = collect([
             ['Anna Lind', 'Sertifitseeritud juhendaja 10-aastase kogemusega. Armastab pehmeid ja meditatiivseid praktikaid.', 'Hatha'],
             ['Mikhail Orav', 'Endine sportlane. Juhib dünaamilisi vooge, mille keskmes on hingamine.', 'Vinyasa'],
             ['Liis Tamm', 'Sügava lõdvestuse ja taastumise spetsialist.', 'Yin'],
             ['Kaarel Mets', 'Praktiseerib ashtangat ja õpetab algajatele ohutut tehnikat.', 'Ashtanga'],
-        ])->map(fn($i) => Instructor::create([
-                'name' => $i[0],
-                'bio' => $i[1],
-                'specialization' => $i[2],
-            ]));
+        ])->map(fn ($i) => Instructor::create([
+            'name' => $i[0],
+            'bio' => $i[1],
+            'specialization' => $i[2],
+        ]));
 
         $classes = [
             ['Hommikune hatha', 'Keha pehme äratamine: põhiasanad ja hingamine.', 'beginner', 60, 15, 0],
@@ -67,12 +64,13 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // пример бронирования и сообщений
-        Booking::create([
-            'user_id' => $user->id,
-            'schedule_id' => Schedule::first()->id,
-            'status' => Booking::CONFIRMED,
-        ]);
+        if ($demoUser) {
+            Booking::create([
+                'user_id' => $demoUser->id,
+                'schedule_id' => Schedule::first()->id,
+                'status' => Booking::CONFIRMED,
+            ]);
+        }
 
         ContactMessage::factory()->count(3)->create();
     }

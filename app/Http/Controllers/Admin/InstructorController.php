@@ -20,7 +20,7 @@ class InstructorController extends Controller
 
     public function create(): View
     {
-        return view('admin.instructors.create', ['instructor' => new Instructor()]);
+        return view('admin.instructors.create', ['instructor' => new Instructor]);
     }
 
     public function store(InstructorRequest $request): RedirectResponse

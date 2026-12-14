@@ -37,7 +37,7 @@ class ContactController extends Controller
             Mail::to(config('zenco.admin_email'))->send(new ContactReceived($contact));
         } catch (\Throwable $e) {
             // сообщение уже в базе, сбой почты не должен его терять
-            Log::warning('Contact email failed: ' . $e->getMessage());
+            Log::warning('Contact email failed: '.$e->getMessage());
         }
 
         return redirect()->route('contact.create')->with('status', __('Aitäh! Sõnum on saadetud.'));

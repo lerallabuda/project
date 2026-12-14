@@ -55,7 +55,7 @@ class BookingController extends Controller
             Mail::to($request->user())->send(new BookingConfirmed($booking));
         } catch (\Throwable $e) {
             // сбой почты не должен отменять уже созданную бронь
-            Log::warning('Booking confirmation email failed: ' . $e->getMessage());
+            Log::warning('Booking confirmation email failed: '.$e->getMessage());
         }
 
         return redirect()->route('account')->with('status', 'Вы записаны! Подтверждение отправлено на email.');

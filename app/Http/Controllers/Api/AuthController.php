@@ -27,7 +27,7 @@ class AuthController extends Controller
             'password' => $data['password'],
         ]);
 
-        $user->refresh(); 
+        $user->refresh();
 
         return $this->tokenResponse($user, $data['device_name'] ?? null, 201);
     }
@@ -42,7 +42,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => __('Vale e-post või parool.')], 401);
         }
 
