@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    image: zenco:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    env_file: .env.docker
+    environment:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+    volumes:
+      - zenco-data:/data
+      - zenco-storage:/var/www/html/storage
+
+volumes:
+  zenco-data:
+  zenco-storage:

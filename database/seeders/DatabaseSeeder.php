@@ -79,6 +79,8 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        ContactMessage::factory()->count(3)->create();
+        if (app()->environment('local', 'testing')) {
+            ContactMessage::factory()->count(3)->create();
+        }
     }
 }
