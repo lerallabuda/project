@@ -4,8 +4,6 @@ use App\Models\ContactMessage;
 use App\Models\Instructor;
 use App\Models\User;
 use App\Models\YogaClass;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 function newAdmin(): User
 {
@@ -51,18 +49,35 @@ it('rejects an unknown message status', function () {
         ->assertSessionHasErrors('status');
 });
 
-it('creates an instructor with a photo', function () {
-    Storage::fake('public');
+it('creates an instructor with a selected gallery photo', function () {
+    $photo = config('instructor_photos')[0];
 
-    $this->actingAs(newAdmin())->post('/admin/instructors', [
-        'name' => 'Test Juhendaja',
-        'specialization' => 'Yin',
-        'bio' => 'Lühike elulugu.',
-        'photo' => UploadedFile::fake()->image('p.jpg'),
-    ])->assertRedirect(route('admin.instructors.index'));
+    $this->actingAs(newAdmin())
+        ->post('/admin/instructors', [
+            'name' => 'Test Juhendaja',
+            'specialization' => 'Yin',
+            'bio' => 'Lühike elulugu.',
+            'photo' => $photo,
+        ])
+        ->assertRedirect(route('admin.instructors.index'));
 
-    $instructor = Instructor::where('name', 'Test Juhendaja')->firstOrFail();
-    Storage::disk('public')->assertExists($instructor->photo);
+    $instructor = Instructor::where('name', 'Test Juhendaja')
+        ->firstOrFail();
+
+    expect($instructor->photo)->toBe($photo);
+});
+
+it('rejects a photo that is not in the instructor gallery', function () {
+    $this->actingAs(newAdmin())
+        ->post('/admin/instructors', [
+            'name' => 'Test Juhendaja',
+            'specialization' => 'Yin',
+            'bio' => 'Lühike elulugu.',
+            'photo' => 'images/not-approved.webp',
+        ])
+        ->assertSessionHasErrors('photo');
+
+    expect(Instructor::count())->toBe(0);
 });
 
 it('refuses to delete an instructor who still has classes', function () {
