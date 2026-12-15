@@ -39,7 +39,7 @@
                     </td>
                     <td>
                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                              onsubmit="return confirm(@js(__('Kustuta kasutaja koos broneeringutega?')))">
+                              data-confirm="{{ __('Kustuta kasutaja koos broneeringutega?') }}">
                             @csrf @method('DELETE')
                             <button class="btn btn-sm btn-error" @disabled($isSelf)>{{ __('Kustuta') }}</button>
                         </form>

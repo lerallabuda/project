@@ -8,7 +8,7 @@
         <h1 class="text-4xl font-bold">{{ __('Kontakt') }}</h1>
         <p class="mt-2">{{ __('Küsimus või ettepanek? Kirjuta meile, vastame esimesel võimalusel.') }}</p>
 
-        <form method="POST" action="{{ route('contact.store') }}" class="mt-6 space-y-2">
+        <form method="POST" action="{{ route('contact.store') }}" data-validate class="mt-6 space-y-2">
             @csrf
 
             <div class="hidden" aria-hidden="true">
@@ -21,7 +21,7 @@
 
             <div class="fieldset">
                 <label for="message" class="label">{{ __('Sõnum') }}</label>
-                <textarea id="message" name="message" rows="6" required
+                <textarea id="message" name="message" rows="6" required minlength="10"
                     class="textarea w-full @error('message') textarea-error @enderror">{{ old('message') }}</textarea>
                 @error('message') <p class="text-error text-sm" role="alert">{{ $message }}</p> @enderror
             </div>
@@ -31,6 +31,8 @@
     </div>
 
     <aside class="rounded-box bg-base-200 p-6">
+        <x-picture name="studio" :alt="__('Stuudio sisevaade')" sizes="(min-width: 768px) 33vw, 100vw"
+           width="1536" height="1024" class="mb-4 aspect-[3/2] w-full rounded-box object-cover" />
         <h2 class="text-xl font-semibold">{{ __('Stuudio') }}</h2>
         <dl class="mt-4 space-y-3 text-sm">
             <div><dt class="font-semibold">{{ __('Aadress') }}</dt><dd>Tallinn, Eesti</dd></div>

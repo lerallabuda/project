@@ -4,7 +4,7 @@
 @section('content')
 <div class="mx-auto max-w-md p-6">
     <div class="card bg-base-200 shadow">
-        <form method="POST" action="{{ route('login') }}" class="card-body">
+        <form method="POST" action="{{ route('login') }}" data-validate class="card-body">
             @csrf
             <h1 class="card-title text-2xl">{{ __('Sisselogimine') }}</h1>
 

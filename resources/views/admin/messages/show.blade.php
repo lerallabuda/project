@@ -31,7 +31,7 @@
         </form>
 
         <form method="POST" action="{{ route('admin.messages.destroy', $contactMessage) }}"
-              onsubmit="return confirm(@js(__('Kustuta sõnum?')))">
+              data-confirm="{{ __('Kustuta sõnum?') }}">
             @csrf @method('DELETE')
             <button class="btn btn-error btn-outline">{{ __('Kustuta') }}</button>
         </form>

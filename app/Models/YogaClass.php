@@ -47,7 +47,14 @@ class YogaClass extends Model
 
     public function imageUrl(): ?string
     {
-        return $this->image ? Storage::disk('public')->url($this->image) : null;
+        if (! $this->image) {
+            return null;
+        }
+
+        // картинки из public/images (демо-данные) и загрузки администратора (storage)
+        return str_starts_with($this->image, 'images/')
+            ? asset($this->image)
+            : Storage::disk('public')->url($this->image);
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder

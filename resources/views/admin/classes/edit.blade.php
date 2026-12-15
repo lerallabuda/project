@@ -26,7 +26,7 @@
                 <span>{{ $schedule->starts_at->format('d.m.Y, H:i') }}</span>
                 <span class="text-sm">{{ __('Broneeritud: :taken / :capacity', ['taken' => $schedule->taken_count, 'capacity' => $schedule->capacity]) }}</span>
                 <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}"
-                      onsubmit="return confirm(@js(__('Kustuta seanss?')))">
+                      data-confirm="{{ __('Kustuta seanss?') }}">
                     @csrf @method('DELETE')
                     <button class="btn btn-sm btn-error">{{ __('Kustuta') }}</button>
                 </form>
