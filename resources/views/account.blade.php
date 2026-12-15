@@ -33,7 +33,7 @@
                         <td>
                             @can('cancel', $booking)
                                 <form method="POST" action="{{ route('booking.cancel', $booking) }}"
-                                      onsubmit="return confirm(@js(__('Tühistada broneering?')))">
+                                      data-confirm="{{ __('Tühistada broneering?') }}">
                                     @csrf @method('PATCH')
                                     <button class="btn btn-sm btn-outline btn-error">{{ __('Tühista') }}</button>
                                 </form>

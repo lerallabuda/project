@@ -27,7 +27,7 @@
                     <td class="flex gap-2">
                         <a href="{{ route('admin.classes.edit', $class) }}" class="btn btn-sm">{{ __('Muuda') }}</a>
                         <form method="POST" action="{{ route('admin.classes.destroy', $class) }}"
-                              onsubmit="return confirm(@js(__('Kustuta tund koos ajakava ja broneeringutega?')))">
+                              data-confirm="{{ __('Kustuta tund koos ajakava ja broneeringutega?') }}">
                             @csrf @method('DELETE')
                             <button class="btn btn-sm btn-error">{{ __('Kustuta') }}</button>
                         </form>
