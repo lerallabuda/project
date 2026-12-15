@@ -31,8 +31,3 @@ CSRF tokens, escaped output, Eloquent (parameterised queries), hashed passwords,
 server-side validation, policies and role middleware, rate limiting (login, API,
 contact form), honeypot, upload whitelist (jpg/png/webp, 2 MB, generated file names),
 token expiry (7 days), secrets only in `.env`, security response headers.
-
-## Production checklist
-`APP_ENV=production`, `APP_DEBUG=false`, HTTPS, `SESSION_SECURE_COOKIE=true`,
-persistent volume for `database/database.sqlite` and `storage/`, regular backups,
-`php artisan config:cache route:cache view:cache`.
