@@ -5,8 +5,6 @@ use App\Models\Instructor;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\YogaClass;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 function adminUser(): User
 {
@@ -62,70 +60,73 @@ it('blocks guests and regular users from admin classes', function () {
     $this->actingAs(User::factory()->create())->get('/admin/classes')->assertForbidden();
 });
 
-it('creates a class with an image', function () {
-    Storage::fake('public');
+it('creates a class with a selected gallery image', function () {
     $instructor = Instructor::factory()->create();
+    $image = config('yoga_class_images')[0];
 
     $this->actingAs(adminUser())
         ->post('/admin/classes', classPayload($instructor, [
-            'image' => UploadedFile::fake()->image('photo.jpg', 800, 600),
+            'image' => $image,
         ]))
         ->assertRedirect(route('admin.classes.index'));
 
     $class = YogaClass::where('title', 'Test Flow')->firstOrFail();
-    Storage::disk('public')->assertExists($class->image);
+
+    expect($class->image)->toBe($image);
 });
 
-it('rejects a non-image upload', function () {
-    Storage::fake('public');
+it('rejects an image that is not in the gallery', function () {
     $instructor = Instructor::factory()->create();
 
     $this->actingAs(adminUser())
         ->post('/admin/classes', classPayload($instructor, [
-            'image' => UploadedFile::fake()->create('shell.php', 10, 'application/x-php'),
+            'image' => 'images/not-approved.webp',
         ]))
         ->assertSessionHasErrors('image');
 
     expect(YogaClass::count())->toBe(0);
 });
 
-it('replaces the image on update and removes the old file', function () {
-    Storage::fake('public');
+it('changes the selected gallery image on update', function () {
     $instructor = Instructor::factory()->create();
     $admin = adminUser();
+    $images = config('yoga_class_images');
 
     $this->actingAs($admin)->post('/admin/classes', classPayload($instructor, [
-        'image' => UploadedFile::fake()->image('a.jpg'),
+        'image' => $images[0],
     ]));
-    $class = YogaClass::firstOrFail();
-    $oldPath = $class->image;
 
-    $this->actingAs($admin)->put("/admin/classes/{$class->id}", classPayload($instructor, [
-        'title' => 'Renamed',
-        'image' => UploadedFile::fake()->image('b.jpg'),
-    ]))->assertRedirect();
+    $class = YogaClass::firstOrFail();
+
+    $this->actingAs($admin)
+        ->put("/admin/classes/{$class->id}", classPayload($instructor, [
+            'title' => 'Renamed',
+            'image' => $images[1],
+        ]))
+        ->assertRedirect();
 
     $class->refresh();
-    expect($class->title)->toBe('Renamed');
-    Storage::disk('public')->assertMissing($oldPath);
-    Storage::disk('public')->assertExists($class->image);
+
+    expect($class->title)->toBe('Renamed')
+        ->and($class->image)->toBe($images[1]);
 });
 
-it('deletes a class together with its image', function () {
-    Storage::fake('public');
+it('deletes a class without deleting a gallery image', function () {
     $instructor = Instructor::factory()->create();
     $admin = adminUser();
+    $image = config('yoga_class_images')[0];
 
     $this->actingAs($admin)->post('/admin/classes', classPayload($instructor, [
-        'image' => UploadedFile::fake()->image('a.jpg'),
+        'image' => $image,
     ]));
-    $class = YogaClass::firstOrFail();
-    $path = $class->image;
 
-    $this->actingAs($admin)->delete("/admin/classes/{$class->id}")->assertRedirect();
+    $class = YogaClass::firstOrFail();
+
+    $this->actingAs($admin)
+        ->delete("/admin/classes/{$class->id}")
+        ->assertRedirect();
 
     expect(YogaClass::count())->toBe(0);
-    Storage::disk('public')->assertMissing($path);
 });
 
 it('adds a schedule slot', function () {
