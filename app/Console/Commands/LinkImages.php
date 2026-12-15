@@ -35,7 +35,7 @@ class LinkImages extends Command
         foreach (self::INSTRUCTORS as $name => $file) {
             if ($path = $this->find($file)) {
                 $updated += Instructor::where('name', $name)
-                    ->where(fn($q) => $q->whereNull('photo')->orWhere('photo', 'like', 'images/%'))
+                    ->where(fn ($q) => $q->whereNull('photo')->orWhere('photo', 'like', 'images/%'))
                     ->update(['photo' => $path]);
             } else {
                 $this->warn("Missing image: {$file}");
@@ -45,7 +45,7 @@ class LinkImages extends Command
         foreach (self::CLASSES as $title => $file) {
             if ($path = $this->find($file)) {
                 $updated += YogaClass::where('title', $title)
-                    ->where(fn($q) => $q->whereNull('image')->orWhere('image', 'like', 'images/%'))
+                    ->where(fn ($q) => $q->whereNull('image')->orWhere('image', 'like', 'images/%'))
                     ->update(['image' => $path]);
             } else {
                 $this->warn("Missing image: {$file}");
@@ -61,7 +61,7 @@ class LinkImages extends Command
     private function find(string $name): ?string
     {
         $widths = collect(glob(public_path("images/{$name}-*.webp")) ?: [])
-            ->map(fn($file) => (int) preg_replace('/^.*-(\d+)\.webp$/', '$1', basename($file)))
+            ->map(fn ($file) => (int) preg_replace('/^.*-(\d+)\.webp$/', '$1', basename($file)))
             ->filter()
             ->sort()
             ->values();
@@ -71,7 +71,7 @@ class LinkImages extends Command
         }
 
         // самая крупная версия до 960 px, иначе самая маленькая из имеющихся
-        $width = $widths->filter(fn($w) => $w <= 960)->last() ?? $widths->first();
+        $width = $widths->filter(fn ($w) => $w <= 960)->last() ?? $widths->first();
 
         return "images/{$name}-{$width}.webp";
     }
