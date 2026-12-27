@@ -51,8 +51,7 @@ class ClassController extends Controller
             'schedules' => fn ($q) => $q
                 ->orderBy('starts_at')
                 ->withCount([
-                    'bookings as taken_count' => fn ($b) =>
-                        $b->where('status', Booking::CONFIRMED),
+                    'bookings as taken_count' => fn ($b) => $b->where('status', Booking::CONFIRMED),
                 ]),
         ]);
 
